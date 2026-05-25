@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人材発注管理 — 関西ぱど</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.06);
+    --text: #1a1a18;
+    --text2: #6b6b65;
+    --text3: #9b9b94;
+    --accent: #1a4f8a;
+    --accent-light: #e8f0f9;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100dvh;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+  }
+  .logo {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+  .logo span { color: var(--text2); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .header-new-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 16px;
+    gap: 4px;
+  }
+  .nav-tab {
+    font-size: 13px;
+    font-family: inherit;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -0.5px;
+    font-weight: 400;
+  }
+  .nav-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* MAIN */
+  .main { padding: 16px; max-width: 680px; margin: 0 auto; }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    padding: 10px 12px;
+  }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-card.highlight .stat-val { color: var(--accent); }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .search-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 10px 8px 32px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .filter-select {
+    padding: 8px 10px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ORDER CARDS (mobile) */
+  .order-list { display: flex; flex-direction: column; gap: 8px; }
+  .order-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .order-card:hover { border-color: var(--border); }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-id { font-size: 11px; color: var(--text3); }
+  .card-client { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .card-title { font-size: 13px; color: var(--text2); margin-top: 3px; line-height: 1.45; }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--border2);
+  }
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .meta-item svg { flex-shrink: 0; }
+  .card-actions { display: flex; gap: 6px; }
+  .card-action-btn {
+    font-size: 12px;
+    padding: 4px 10px;
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-new { background: #e8f0f9; color: #1a4f8a; }
+  .badge-wip { background: #fef3e2; color: #8a5c1a; }
+  .badge-review { background: #f0edfe; color: #4a3a9a; }
+  .badge-done { background: #eaf3de; color: #2c6614; }
+  .badge-cancel { background: #f1efe8; color: #5a5a55; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 48px 16px; color: var(--text3); }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  @media (min-width: 480px) {
+    .modal-overlay { align-items: center; }
+    .modal-sheet { border-radius: var(--radius) !important; max-width: 420px; width: 100%; }
+  }
+  .modal-sheet {
+    background: var(--surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px 20px 32px;
+    width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 5px; display: block; }
+  .form-label .req { color: #c0392b; margin-left: 2px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+  .modal-footer { display: flex; gap: 8px; margin-top: 16px; }
+  .btn-submit {
+    flex: 1;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn-cancel-modal {
+    background: var(--surface2);
+    color: var(--text2);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* Detail modal */
+  .detail-row { display: flex; gap: 8px; padding: 10px 0; border-bottom: 0.5px solid var(--border2); align-items: flex-start; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { font-size: 12px; color: var(--text3); width: 72px; flex-shrink: 0; padding-top: 1px; }
+  .detail-val { font-size: 14px; color: var(--text); flex: 1; line-height: 1.5; }
+  .status-cycle-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 11px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 0.5px solid var(--accent);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .delete-btn {
+    margin-top: 8px;
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    color: #c0392b;
+    border: 0.5px solid rgba(192,57,43,0.3);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  @media (min-width: 540px) {
+    .stats { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">人材発注管理<span>関西ぱど</span></div>
+    <button class="header-new-btn" onclick="openNewModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      新規発注
+    </button>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active">案件一覧</button>
+  <button class="nav-tab">新規発注</button>
+  <button class="nav-tab">顧客検索</button>
+</nav>
+
+<main class="main">
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search" placeholder="検索…" oninput="render()">
+    </div>
+    <select class="filter-select" id="statusFilter" onchange="render()">
+      <option value="">すべて</option>
+      <option value="新規">新規</option>
+      <option value="進行中">進行中</option>
+      <option value="確認中">確認中</option>
+      <option value="完了">完了</option>
+      <option value="キャンセル">キャンセル</option>
+    </select>
+  </div>
+  <div class="order-list" id="orderList"></div>
+</main>
+
+<!-- New Order Modal -->
+<div class="modal-overlay" id="newModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">新規発注</div>
+    <div class="form-group">
+      <label class="form-label">顧客名<span class="req">*</span></label>
+      <input class="form-input" id="f-client" placeholder="株式会社〇〇">
+    </div>
+    <div class="form-group">
+      <label class="form-label">案件名<span class="req">*</span></label>
+      <input class="form-input" id="f-title" placeholder="案件名を入力">
+    </div>
+    <div class="form-group">
+      <label class="form-label">担当者</label>
+      <input class="form-input" id="f-staff" placeholder="担当者名">
+    </div>
+    <div class="form-group">
+      <label class="form-label">納期</label>
+      <input class="form-input" type="date" id="f-date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">備考</label>
+      <textarea class="form-textarea" id="f-note" placeholder="備考・メモ"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel-modal" onclick="closeNewModal()">キャンセル</button>
+      <button class="btn-submit" onclick="addOrder()">登録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="detail-title"></div>
+    <div id="detail-body"></div>
+    <button class="status-cycle-btn" id="status-cycle-btn" onclick="cycleCurrentStatus()">ステータスを更新</button>
+    <button class="delete-btn" onclick="deleteCurrentOrder()">この案件を削除</button>
+  </div>
+</div>
+
+<script>
+const STATUS_CLASS = {'新規':'badge-new','進行中':'badge-wip','確認中':'badge-review','完了':'badge-done','キャンセル':'badge-cancel'};
+const CYCLE = ['新規','進行中','確認中','完了'];
+
+let orders = [
+  {id:'ORD-001',client:'株式会社ABC',title:'求人広告原稿制作（5月号）',staff:'田中 誠',date:'2026-06-10',status:'進行中',note:''},
+  {id:'ORD-002',client:'〇〇商事',title:'採用特集ページ 原稿作成',staff:'山田 花子',date:'2026-05-31',status:'確認中',note:''},
+  {id:'ORD-003',client:'△△株式会社',title:'パート求人 短期コピー制作',staff:'佐藤 一郎',date:'2026-06-05',status:'新規',note:''},
+  {id:'ORD-004',client:'有限会社XYZ',title:'医療系求人 原稿3件',staff:'田中 誠',date:'2026-05-28',status:'完了',note:''},
+  {id:'ORD-005',client:'株式会社ひかり',title:'ロゴ・ビジュアル制作',staff:'中村 真',date:'2026-06-20',status:'新規',note:''},
+  {id:'ORD-006',client:'大阪フーズ',title:'飲食スタッフ募集 原稿',staff:'山田 花子',date:'2026-05-30',status:'進行中',note:''},
+  {id:'ORD-007',client:'ネクスト株式会社',title:'エンジニア採用 LP制作',staff:'佐藤 一郎',date:'2026-06-15',status:'キャンセル',note:''},
+  {id:'ORD-008',client:'株式会社みらい',title:'パートタイム求人 6月号',staff:'中村 真',date:'2026-06-12',status:'進行中',note:''},
+];
+let counter = orders.length;
+let currentId = null;
+
+function badge(s) {
+  return `<span class="badge ${STATUS_CLASS[s]||'badge-cancel'}">${s}</span>`;
+}
+
+function personIcon() {
+  return `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+}
+function calIcon() {
+  return `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+}
+
+function render() {
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const sf = document.getElementById('statusFilter').value;
+  const filtered = orders.filter(o => {
+    const hit = !q || (o.client + o.title + o.staff).toLowerCase().includes(q);
+    const st = !sf || o.status === sf;
+    return hit && st;
+  });
+
+  const total = orders.length;
+  const newO = orders.filter(o => o.status === '新規').length;
+  const wip = orders.filter(o => o.status === '進行中').length;
+  const done = orders.filter(o => o.status === '完了').length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">総案件</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">新規</div><div class="stat-val">${newO}</div></div>
+    <div class="stat-card highlight"><div class="stat-label">進行中</div><div class="stat-val">${wip}</div></div>
+    <div class="stat-card"><div class="stat-label">完了</div><div class="stat-val">${done}</div></div>
+  `;
+
+  if (filtered.length === 0) {
+    document.getElementById('orderList').innerHTML = `<div class="empty"><div class="empty-icon">📋</div><p>案件が見つかりません</p></div>`;
+    return;
+  }
+
+  document.getElementById('orderList').innerHTML = filtered.map(o => `
+    <div class="order-card" onclick="openDetail('${o.id}')">
+      <div class="card-top">
+        <div>
+          <div class="card-id">${o.id}</div>
+          <div class="card-client">${o.client}</div>
+          <div class="card-title">${o.title}</div>
+        </div>
+        ${badge(o.status)}
+      </div>
+      <div class="card-meta">
+        <div class="meta-item">${personIcon()} ${o.staff}</div>
+        <div class="meta-item">${calIcon()} ${o.date || '—'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openNewModal() {
+  document.getElementById('newModal').classList.add('open');
+}
+function closeNewModal() {
+  document.getElementById('newModal').classList.remove('open');
+  ['f-client','f-title','f-staff','f-date','f-note'].forEach(id => document.getElementById(id).value = '');
+}
+function addOrder() {
+  const c = document.getElementById('f-client').value.trim();
+  const t = document.getElementById('f-title').value.trim();
+  const s = document.getElementById('f-staff').value.trim();
+  const d = document.getElementById('f-date').value;
+  const n = document.getElementById('f-note').value.trim();
+  if (!c || !t) { alert('顧客名と案件名は必須です'); return; }
+  counter++;
+  orders.unshift({ id: 'ORD-' + String(counter).padStart(3, '0'), client: c, title: t, staff: s || '未定', date: d || '—', status: '新規', note: n });
+  closeNewModal();
+  render();
+}
+
+function openDetail(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  currentId = id;
+  document.getElementById('detail-title').innerHTML = `${o.client} ${badge(o.status)}`;
+  document.getElementById('detail-body').innerHTML = `
+    <div class="detail-row"><div class="detail-key">案件ID</div><div class="detail-val">${o.id}</div></div>
+    <div class="detail-row"><div class="detail-key">案件名</div><div class="detail-val">${o.title}</div></div>
+    <div class="detail-row"><div class="detail-key">担当者</div><div class="detail-val">${o.staff}</div></div>
+    <div class="detail-row"><div class="detail-key">納期</div><div class="detail-val">${o.date || '—'}</div></div>
+    <div class="detail-row"><div class="detail-key">備考</div><div class="detail-val">${o.note || '—'}</div></div>
+  `;
+  const next = CYCLE[(CYCLE.indexOf(o.status) + 1) % CYCLE.length];
+  document.getElementById('status-cycle-btn').textContent = `ステータスを「${next}」に更新`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function cycleCurrentStatus() {
+  const o = orders.find(x => x.id === currentId);
+  if (!o) return;
+  const i = CYCLE.indexOf(o.status);
+  o.status = CYCLE[(i + 1) % CYCLE.length];
+  render();
+  openDetail(currentId);
+}
+
+function deleteCurrentOrder() {
+  if (!confirm('この案件を削除しますか？')) return;
+  orders = orders.filter(x => x.id !== currentId);
+  document.getElementById('detailModal').classList.remove('open');
+  currentId = null;
+  render();
+}
+
+document.getElementById('newModal').addEventListener('click', function(e) { if (e.target === this) closeNewModal(); });
+document.getElementById('detailModal').addEventListener('click', function(e) { if (e.target === this) document.getElementById('detailModal').classList.remove('open'); });
+document.querySelectorAll('.nav-tab').forEach((tab, i) => {
+  tab.addEventListener('click', () => {
+    if (i === 1) openNewModal();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
